@@ -64,6 +64,13 @@ Run `python hismith_ble_decode.py --help` for the one-time phone setup steps
   just the Hismith app. That's fine — the decoder only matches the exact byte pattern for a
   genuine Hismith speed command, so unrelated traffic (headphones, other BLE devices, etc.)
   gets ignored automatically.
+- If your funscript ends up shorter than the video it's for, the decoder checks for this and
+  will warn you: it compares when the device actually stopped receiving commands against how
+  long your phone kept the Bluetooth log running afterward. A big gap there means the Hismith
+  app's connection to the device was interrupted partway through your session (screen
+  lock/timeout, battery optimization backgrounding the app, or a dropped BLE connection) - the
+  capture itself is working correctly, the phone just stopped sending anything to record. Keep
+  the screen on and disable battery optimization for the Hismith app if this keeps happening.
 
 ## License
 

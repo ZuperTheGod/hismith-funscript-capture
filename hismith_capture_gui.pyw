@@ -465,10 +465,11 @@ class Wizard(tk.Tk):
 
             with tempfile.TemporaryDirectory() as workdir:
                 snoop_log_path = decoder.extract_snoop_log(self.bugreport_path, workdir)
-                count = decoder.build_funscript(snoop_log_path, self.tshark_path, out_path)
-            return count
+                count, warning = decoder.build_funscript(snoop_log_path, self.tshark_path, out_path)
+            return count, warning
 
-        def done(count, error):
+        def done(result, error):
+            count, warning = result if result else (0, None)
             if error:
                 messagebox.showerror("Decode failed", "See the log for details.")
                 return
@@ -483,6 +484,8 @@ class Wizard(tk.Tk):
             self.funscript_path = out_path
             self.log_line(f"Done - {count} actions saved to {out_path}")
             self.btn_open_folder.configure(state="normal")
+            if warning:
+                messagebox.showwarning("Capture may be incomplete", warning)
             messagebox.showinfo(
                 "Done!",
                 f"Saved {count} actions to:\n{out_path}\n\n"

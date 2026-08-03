@@ -166,7 +166,30 @@ def run_tshark_extract(tshark_path: str, snoop_log_path: str):
             continue
 
 
-def build_funscript(snoop_log_path: str, tshark_path: str, out_path: str) -> int:
+def get_capture_time_range(tshark_path: str, snoop_log_path: str):
+    """Returns (first_epoch, last_epoch) across every packet in the capture, Hismith or not -
+    used to tell "the phone stopped talking to the device" apart from "this tool missed data
+    that was really there"."""
+    args = [tshark_path, "-r", snoop_log_path, "-T", "fields", "-e", "frame.time_epoch"]
+    proc = subprocess.run(args, capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None, None
+    times = []
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            times.append(float(line))
+        except ValueError:
+            continue
+    if not times:
+        return None, None
+    return times[0], times[-1]
+
+
+def build_funscript(snoop_log_path: str, tshark_path: str, out_path: str):
+    """Returns (action_count, warning_message_or_None)."""
     actions = []
     start_time = None
     last_pos = None
@@ -190,7 +213,7 @@ def build_funscript(snoop_log_path: str, tshark_path: str, out_path: str) -> int
             "Double-check: HCI snoop log was enabled (with Bluetooth restarted after) BEFORE "
             "you played the scene, and the device was actually connected/moving during capture."
         )
-        return 0
+        return 0, None
 
     data = {
         "version": "1.0",
@@ -200,7 +223,32 @@ def build_funscript(snoop_log_path: str, tshark_path: str, out_path: str) -> int
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     print(f"\nSaved {len(actions)} actions to {out_path}")
-    return len(actions)
+
+    # Diagnose "the funscript is shorter than my session" without having to be asked - compare
+    # when Hismith commands actually stopped against how long the phone kept logging Bluetooth
+    # activity for. A big gap there means the connection/app was interrupted on the phone during
+    # the session (screen lock, battery optimization, a dropped BLE connection) - not something
+    # this tool lost. A small gap just means the session really did end there.
+    warning = None
+    cap_start, cap_end = get_capture_time_range(tshark_path, snoop_log_path)
+    if cap_start is not None:
+        last_action_epoch = start_time + (actions[-1]["at"] / 1000.0)
+        trailing_silence = cap_end - last_action_epoch
+        if trailing_silence > 15.0:
+            warning = (
+                f"The device stopped receiving commands at {actions[-1]['at']/1000:.1f}s, "
+                f"but your phone kept logging Bluetooth activity for another {trailing_silence:.1f}s "
+                f"after that before you pulled the capture.\n\n"
+                f"That gap means the Hismith app's connection to the device was likely interrupted "
+                f"partway through your session - not something this tool failed to record. Common "
+                f"causes: the phone's screen locked/timed out, battery optimization paused the "
+                f"Hismith app in the background, or the BLE connection dropped.\n\n"
+                f"If this keeps happening, try keeping the screen on and disabling battery "
+                f"optimization for the Hismith app during capture."
+            )
+            print(f"\nWARNING: {warning}")
+
+    return len(actions), warning
 
 
 def main():
