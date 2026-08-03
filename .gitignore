@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+# capture artifacts - personal session data, not something to commit
+Hismith Captures/
+bugreport*.zip
+*.funscript
+
+# editor/OS cruft
+.vscode/
+Thumbs.db
