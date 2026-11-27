@@ -1,7 +1,7 @@
 # Hismith Funscript Capture
 
 A small Windows tool that recovers a `.funscript` from a Hismith device session recorded
-through the **Hismith mobile app** â€” no root, no companion export feature needed.
+through the **Hismith mobile app** — no root, no companion export feature needed.
 
 > **Want all your saved modes at once, no machine needed?** See [hismith-mode-exporter](https://github.com/ZuperTheGod/hismith-mode-exporter): it exports every mode in your Hismith account as funscripts and auto-pairs them with your videos.
 
@@ -9,7 +9,7 @@ through the **Hismith mobile app** â€” no root, no companion export feature
 
 Most funscript-driven tools (like [Buttplug](https://buttplug.io) / Intiface Central) talk
 to devices over a local WebSocket server, which makes their live command stream easy to tap.
-The Hismith mobile app doesn't do that â€” it talks straight to the device over Bluetooth LE
+The Hismith mobile app doesn't do that — it talks straight to the device over Bluetooth LE
 with its own protocol, so there's nothing at the WebSocket layer to intercept.
 
 This tool instead reads Android's **Bluetooth HCI snoop log** (a full capture of raw
@@ -18,11 +18,11 @@ turns that into a `.funscript` with correct relative timestamps.
 
 ## Credit
 
-The Hismith BLE protocol used here isn't reverse-engineered from scratch â€” it's already
+The Hismith BLE protocol used here isn't reverse-engineered from scratch — it's already
 documented by the [Buttplug](https://buttplug.io) community in
 [buttplugio/stpihkal#139](https://github.com/buttplugio/stpihkal/issues/139). All this tool
 does is capture + decode that already-public protocol. Buttplug/Intiface is the reference
-project for open sex toy protocol support â€” if your device is Buttplug-compatible already,
+project for open sex toy protocol support — if your device is Buttplug-compatible already,
 that's very likely the better tool for live control.
 
 ## What this is *not*
@@ -39,13 +39,13 @@ personal-use interoperability tool and isn't affiliated with or endorsed by Hism
 - [Wireshark](https://www.wireshark.org/) (for `tshark`)
 - An Android phone with a Hismith device paired to the Hismith app
 
-Neither `adb` nor `tshark` need to be on your `PATH` â€” both the GUI and CLI look in the
+Neither `adb` nor `tshark` need to be on your `PATH` — both the GUI and CLI look in the
 standard install locations automatically.
 
 ## Usage (GUI)
 
 Double-click **`Hismith Capture.bat`**. The wizard walks you through phone setup, pulling the
-capture, and decoding it â€” nothing to type.
+capture, and decoding it — nothing to type.
 
 ## Usage (CLI)
 
@@ -55,15 +55,15 @@ python hismith_ble_decode.py bugreport.zip --out session.funscript
 ```
 
 Run `python hismith_ble_decode.py --help` for the one-time phone setup steps
-(Developer Options â†’ USB debugging â†’ Bluetooth HCI snoop log).
+(Developer Options → USB debugging → Bluetooth HCI snoop log).
 
 ## Notes
 
 - Timestamps in the output are relative to the *first captured command*, not the video's own
-  timeline â€” you'll need to select-all and nudge the result by a constant offset in your
+  timeline — you'll need to select-all and nudge the result by a constant offset in your
   funscript editor to line it up with the actual video.
 - "Enable Bluetooth HCI snoop log" logs *all* Bluetooth traffic on the phone while it's on, not
-  just the Hismith app. That's fine â€” the decoder only matches the exact byte pattern for a
+  just the Hismith app. That's fine — the decoder only matches the exact byte pattern for a
   genuine Hismith speed command, so unrelated traffic (headphones, other BLE devices, etc.)
   gets ignored automatically.
 - If your funscript ends up shorter than the video it's for, the decoder checks for this and
